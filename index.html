@@ -116,15 +116,15 @@ details ul{margin:8px 0;padding-left:20px}details p{margin:6px 0 0;font-style:it
 
 <section id="destacados" class="w"><h2>Mis 2 favoritos</h2><p class="sub">Dos videos que muestran cómo cuento una historia.</p>
 <div class="dest">
-<figure><div class="im play"><i>Instagram Reel</i><video src="video/tecnologia.mp4" poster="video/tecnologia.jpg" controls playsinline preload="none" aria-label="Reel: POV, tu amiga la que no cuida su celular"></video></div><figcaption>POV: tu amiga la que no cuida su celular</figcaption><div class="dato"><span>198.690 visualizaciones</span><span>4,4 mil me gusta</span><span>449 guardados</span></div></figure>
-<figure><div class="im play"><i>TikTok</i><video src="video/tiktok.mp4" poster="video/tiktok.jpg" controls playsinline preload="none" aria-label="TikTok: Me voy de Colombia"></video></div><figcaption>Me voy de Colombia</figcaption><div class="dato"><span>41,4 mil visualizaciones</span><span>1.119 me gusta</span><span>251 guardados</span></div></figure>
+<figure><div class="im play"><i>Instagram Reel</i><video src="video/tecnologia.mp4" poster="video/tecnologia.jpg" controls playsinline preload="none" aria-label="Reel: POV, tu amiga la que no cuida su celular"></video></div><figcaption>POV: tu amiga la que no cuida su celular</figcaption><div class="dato" id="dato-ig"></div></figure>
+<figure><div class="im play"><i>TikTok</i><video src="video/tiktok.mp4" poster="video/tiktok.jpg" controls playsinline preload="none" aria-label="TikTok: Me voy de Colombia"></video></div><figcaption>Me voy de Colombia</figcaption><div class="dato" id="dato-tt"></div></figure>
 </div></section>
 
 <div class="banda"><section id="videos" class="w"><h2>Portafolio</h2><p class="sub">Elige el tipo de contenido que buscas.</p>
 <div class="chips" id="chips"></div><div class="grid" id="grid"></div></section></div>
 
-<section id="alcance" class="w"><h2>Mi alcance</h2><p class="sub">Instagram de los últimos 14 días (3 al 16 de diciembre de 2026) y TikTok.</p>
-<div class="stats"><div><strong>46 mil</strong><small>seguidores en TikTok</small></div><div><strong>3.418</strong><small>seguidores en Instagram</small></div><div><strong>41.794</strong><small>visualizaciones en Instagram</small></div><div><strong>25.989</strong><small>cuentas que me vieron en Instagram</small></div></div>
+<section id="alcance" class="w"><h2>Mi alcance</h2><p class="sub" id="sub-alcance">Instagram y TikTok.</p>
+<div class="stats" id="stats"></div>
 <div class="pub" id="pub"></div>
 <p class="fuente">Fuente: estadísticas de Instagram y TikTok Studio de Kelly. Audiencia de Instagram, últimos 14 días.</p></section>
 
@@ -151,24 +151,63 @@ function ver(c){
  [...$('chips').children].forEach(b=>b.setAttribute('aria-pressed',b.textContent==c));
 }
 ["Todos",...cats.map(x=>x[0])].forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>ver(c);$('chips').append(b)});ver("Todos");
-const pct=n=>String(n).replace('.',',')+'%';
-const barras=(t,d,fmtv)=>`<div><h3>${t}</h3>${d.map(([n,p,w])=>`<div class="barra"><span>${n}</span><u><b style="width:${w??p}%"></b></u><span>${fmtv?fmtv(p):pct(p)}</span></div>`).join('')}</div>`;
-$('pub').innerHTML=
- `<div><h3>Género</h3><div class="gen"><span style="width:59%;background:var(--rosa)">Mujeres 59%</span><span style="width:41%;background:var(--cafe)">Hombres 41%</span></div><p style="margin:10px 0 0">Mi público habla español en un 96,3%.</p></div>`+
- barras('Edad de mi público',[["13–17",0.6],["18–24",10.4],["25–34",48.9],["35–44",25.4],["45–54",9.5],["55–64",3.6],["65+",1.5]])+
- barras('Países',[["Colombia",42.8],["España",17.8],["Estados Unidos",7.6],["Argentina",5.4],["Venezuela",4.2]])+
- barras('Visualizaciones por tipo de contenido',[["Reels",40000,100],["Historias",1600,4],["Publicaciones",172,.43]],n=>n.toLocaleString('es-CO'));
 const M=[["Realme","realmecolombia"],["Falabella","falabella_co"],["inDrive","indrive.latam"],["Éxito","exito"],["Esika","esika.oficial"],["Ria Money Transfer","riamoneytransfer","En España"]];
 $("lmarcas").innerHTML=M.map(([n,u,t])=>`<a href="https://www.instagram.com/${u}" target="_blank" rel="noopener">${n}<small>${t||'@'+u}</small></a>`).join('');
-const fmt=n=>'$'+n.toLocaleString('es-CO');
-const G=[
- {t:"Creación de contenido UGC",d:"Videos hechos para que tu marca los publique en sus propios canales.",s:[["1 video UGC","Un video, 30 a 60 segundos",220000],["Paquete de 2 videos","$195.000 cada uno",390000]],
+const SHEET_URL=""; // aquí va el enlace CSV de la hoja de Google (Archivo > Compartir > Publicar en la web)
+let ROWS=[
+["Redes","Seguidores TikTok",46000,"Escribe solo el número, sin puntos"],
+["Redes","Seguidores Instagram",3418,""],
+["Redes","Visualizaciones Instagram",41794,"Últimos 14 días"],
+["Redes","Cuentas alcanzadas Instagram",25989,"Últimos 14 días"],
+["Redes","Período de las cifras de Instagram","últimos 14 días, del 3 al 16 de diciembre de 2026","Texto libre"],
+["Audiencia","Mujeres (%)",59,"Mujeres y hombres deberían sumar 100"],
+["Audiencia","Hombres (%)",41,""],
+["Audiencia","Español (%)",96.3,"Porcentaje de público que habla español"],
+["Edad","13–17",0.6,"Porcentaje"],["Edad","18–24",10.4,""],["Edad","25–34",48.9,""],["Edad","35–44",25.4,""],["Edad","45–54",9.5,""],["Edad","55–64",3.6,""],["Edad","65+",1.5,""],
+["País","Colombia",42.8,"Puedes cambiar el país o agregar filas con la palabra País"],["País","España",17.8,""],["País","Estados Unidos",7.6,""],["País","Argentina",5.4,""],["País","Venezuela",4.2,""],
+["Contenido","Reels",40000,"Visualizaciones por tipo de contenido"],["Contenido","Historias",1600,""],["Contenido","Publicaciones",172,""],
+["Destacado Instagram","Visualizaciones",198690,"Reel destacado (puedes escribir 198690 o 198,7 mil)"],["Destacado Instagram","Me gusta","4,4 mil",""],["Destacado Instagram","Guardados",449,""],
+["Destacado TikTok","Visualizaciones","41,4 mil","Video destacado de TikTok"],["Destacado TikTok","Me gusta",1119,""],["Destacado TikTok","Guardados",251,""],
+["Tarifa","1 video UGC",220000,"No cambies el nombre de la fila, solo el precio (sin $ ni puntos)"],["Tarifa","Paquete de 2 videos",390000,"Precio total del paquete"],["Tarifa","TikTok",390000,"Publicidad en TikTok"],["Tarifa","Instagram Reel",230000,"Publicidad en Instagram"],["Tarifa","Paquete TikTok + Instagram",550000,"Mismo video en ambas redes"]];
+const nf=n=>{if(typeof n!=='number'||isNaN(n))return '—';const [a,d]=n.toFixed(1).replace(/\.0$/,'').split('.');return a.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(d?','+d:'')};
+const num=v=>{if(typeof v==='number')return v;let t=String(v==null?'':v).replace(/[%$\s]/g,'');if(!t||!/^[\d.,]+$/.test(t))return NaN;if(t.includes('.')&&t.includes(','))t=t.replace(/\./g,'').replace(',','.');else if(t.includes(','))t=t.replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');return parseFloat(t)};
+const disp=v=>{const n=num(v);return isNaN(n)?String(v):nf(n)};
+const big=n=>n>=10000?nf(Math.round(n/100)/10)+' mil':nf(n);
+const pct=n=>nf(n)+'%';
+const fmt=n=>'$'+nf(n);
+const K=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const get=(s,c)=>{const r=ROWS.find(x=>K(x[0])===K(s)&&K(x[1])===K(c));return r?r[2]:''};
+const list=s=>ROWS.filter(x=>K(x[0])===K(s)).map(x=>[x[1],num(x[2])]).filter(x=>!isNaN(x[1]));
+const barras=(t,d,fv)=>`<div><h3>${t}</h3>${d.map(([n,p,w])=>`<div class="barra"><span>${n}</span><u><b style="width:${Math.max(.5,Math.min(100,w==null?p:w))}%"></b></u><span>${fv?fv(p):pct(p)}</span></div>`).join('')}</div>`;
+let S=[];
+function render(){
+ const tt=num(get('Redes','Seguidores TikTok')),ig=num(get('Redes','Seguidores Instagram')),vi=num(get('Redes','Visualizaciones Instagram')),al=num(get('Redes','Cuentas alcanzadas Instagram')),per=get('Redes','Período de las cifras de Instagram');
+ $('sub-alcance').textContent='Instagram'+(per?', '+per:'')+', y TikTok.';
+ $('stats').innerHTML=[[big(tt),'seguidores en TikTok'],[big(ig),'seguidores en Instagram'],[nf(vi),'visualizaciones en Instagram'],[nf(al),'cuentas que me vieron en Instagram']].map(([a,b])=>`<div><strong>${a}</strong><small>${b}</small></div>`).join('');
+ const d=x=>[disp(get(x,'Visualizaciones'))+' visualizaciones',disp(get(x,'Me gusta'))+' me gusta',disp(get(x,'Guardados'))+' guardados'].map(t=>`<span>${t}</span>`).join('');
+ $('dato-ig').innerHTML=d('Destacado Instagram');$('dato-tt').innerHTML=d('Destacado TikTok');
+ const m=num(get('Audiencia','Mujeres (%)')),h=num(get('Audiencia','Hombres (%)')),es=num(get('Audiencia','Español (%)'));
+ const c=list('Contenido'),mx=Math.max(1,...c.map(x=>x[1]));
+ $('pub').innerHTML=`<div><h3>Género</h3><div class="gen"><span style="width:${m}%;background:var(--rosa)">Mujeres ${pct(m)}</span><span style="width:${h}%;background:var(--cafe)">Hombres ${pct(h)}</span></div>${isNaN(es)?'':`<p style="margin:10px 0 0">Mi público habla español en un ${pct(es)}.</p>`}</div>`+
+  barras('Edad de mi público',list('Edad'))+barras('Países',list('País'))+barras('Visualizaciones por tipo de contenido',c.map(([n,p])=>[n,p,p/mx*100]),nf);
+ const P=n=>{const p=num(get('Tarifa',n));return isNaN(p)?null:p};
+ const G=[
+ {t:"Creación de contenido UGC",d:"Videos hechos para que tu marca los publique en sus propios canales.",s:[["1 video UGC","Un video, 30 a 60 segundos",P('1 video UGC')],["Paquete de 2 videos",P('Paquete de 2 videos')?fmt(P('Paquete de 2 videos')/2)+' cada uno':'',P('Paquete de 2 videos')]],
   inc:["Conceptualización y propuesta creativa","Guion adaptado al producto o servicio","Grabación y edición profesional","Voz en off o aparición frente a cámara","Subtítulos, textos y recursos visuales","Formato vertical 9:16","Duración aproximada de 30 a 60 segundos","Una ronda de ajustes","Entrega del video final listo para publicar"],nota:"No incluye publicación en mis redes sociales, pauta publicitaria ni entrega de material bruto."},
- {t:"Publicidad en mis redes sociales",d:"El video se publica en mi cuenta.",s:[["TikTok","46.000 seguidores",390000],["Instagram Reel","3.400+ seguidores",230000],["Paquete TikTok + Instagram","El mismo video en ambas plataformas",550000]],
+ {t:"Publicidad en mis redes sociales",d:"El video se publica en mi cuenta.",s:[["TikTok",nf(tt)+" seguidores",P('TikTok')],["Instagram Reel",nf(ig)+" seguidores",P('Instagram Reel')],["Paquete TikTok + Instagram","El mismo video en ambas plataformas",P('Paquete TikTok + Instagram')]],
   inc:["Conceptualización de la campaña","Idea creativa y guion","Grabación y edición del video","Presentación del producto o servicio","Publicación en la cuenta contratada","Etiqueta y mención de la marca","Copy para acompañar la publicación","Llamado a la acción"]},
  {t:"Algo a tu medida",d:"Campañas mensuales, eventos o derechos de uso.",s:[["Campaña o evento","Lo armamos juntas por WhatsApp",null]]}];
-let k=0;const S=[];
-$('serv').innerHTML=G.map(g=>`<h3>${g.t}</h3><p style="margin:-4px 0 0">${g.d}</p>`+g.s.map(([n,d,p])=>{const i=k++;S.push([n,p]);return `<label class="item" for="s${i}"><div><b>${n}</b><small>${d}</small><b class="pre">${p?fmt(p):'A convenir'}</b></div><input id="s${i}" ${p?'type="number" min="0" max="20" value="0" inputmode="numeric" aria-label="Cantidad de '+n+'"':'type="checkbox"'}></label>`}).join('')+(g.inc?`<details><summary>¿Qué incluye?</summary><ul>${g.inc.map(x=>`<li>${x}</li>`).join('')}</ul>${g.nota?`<p>${g.nota}</p>`:''}</details>`:'')).join('');
+ let k=0;S=[];
+ $('serv').innerHTML=G.map(g=>`<h3>${g.t}</h3><p style="margin:-4px 0 0">${g.d}</p>`+g.s.map(([n,dd,p])=>{const i=k++;S.push([n,p]);return `<label class="item" for="s${i}"><div><b>${n}</b><small>${dd}</small><b class="pre">${p?fmt(p):'A convenir'}</b></div><input id="s${i}" ${p?'type="number" min="0" max="20" value="0" inputmode="numeric" aria-label="Cantidad de '+n+'"':'type="checkbox"'}></label>`}).join('')+(g.inc?`<details><summary>¿Qué incluye?</summary><ul>${g.inc.map(x=>`<li>${x}</li>`).join('')}</ul>${g.nota?`<p>${g.nota}</p>`:''}</details>`:'')).join('');
+ calc();
+}
+function csv(t){const R=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==','){r.push(c);c=''}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;r.push(c);R.push(r);r=[];c=''}else c+=ch}if(c||r.length){r.push(c);R.push(r)}return R}
+async function cargar(){
+ if(!SHEET_URL)return;
+ try{const r=await fetch(SHEET_URL+(SHEET_URL.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+  const rows=csv(await r.text()).slice(1).map(x=>x.map(y=>y.trim())).filter(x=>x[0]&&x[1]);
+  if(rows.length>=10){ROWS=rows;render()}}catch(e){}
+}
 const link=t=>`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`;
 function calc(){
  let total=0,L=[],abierto=false;
@@ -178,7 +217,7 @@ function calc(){
  const m=L.length?`Hola Kelly, quiero cotizar:\n${L.map(l=>'• '+l.join(': ')).join('\n')}\nTotal estimado: ${fmt(total)}`:'Hola Kelly, vi tu Media Kit y quiero información.';
  $('msg').value=m;$('wa').href=link(m);
 }
-$('serv').addEventListener('input',calc);calc();
+$('serv').addEventListener('input',calc);render();cargar();
 $('copiar').onclick=()=>{const t=$('msg');navigator.clipboard.writeText(t.value).then(()=>$('copiar').textContent='Mensaje copiado').catch(()=>{t.hidden=false;t.select()})};
 $('wa2').href=link('Hola Kelly, vi tu Media Kit y quiero información.');
 </script>
